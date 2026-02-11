@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOKIBOBBER Terminal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            /* GRADASI WARNA LAUT YANG REALISTIS */
+            background: linear-gradient(to bottom, 
+                #0a192f,     /* Biru laut gelap malam - permukaan dalam */
+                #0d2b4c,     /* Biru laut sedang - twilight zone */
+                #133d6d,     /* Biru laut cerah - sunlight zone */
+                #1c5e9e,     /* Biru laut terang - permukaan */
+                #2a8fd8      /* Biru laut pucat - pantai dangkal */
+            );
+            background-attachment: fixed;
+            color: #8ce9ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Efek ombak/riak air laut */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 15% 25%, rgba(26, 95, 158, 0.15) 2px, transparent 3px),
+                radial-gradient(circle at 85% 75%, rgba(42, 143, 216, 0.15) 2px, transparent 3px),
+                radial-gradient(circle at 50% 50%, rgba(19, 61, 109, 0.1) 1px, transparent 2px),
+                radial-gradient(circle at 70% 30%, rgba(13, 43, 76, 0.12) 3px, transparent 4px),
+                radial-gradient(circle at 30% 70%, rgba(10, 25, 47, 0.08) 2px, transparent 3px);
+            background-size: 300px 300px, 400px 400px, 200px 200px, 350px 350px, 250px 250px;
+            z-index: 0;
+            pointer-events: none;
+            animation: water-ripple 20s infinite ease-in-out;
+        }
+        
+        /* Efek cahaya matahari menembus air */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(
+                    ellipse at 30% 20%,
+                    rgba(255, 255, 200, 0.08) 0%,
+                    transparent 60%
+                ),
+                radial-gradient(
+                    ellipse at 70% 80%,
+                    rgba(200, 230, 255, 0.05) 0%,
+                    transparent 50%
+                );
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        @keyframes water-ripple {
+            0%, 100% { 
+                background-position: 0 0, 100px 150px, -50px -100px, 200px 50px, -150px 200px;
+            }
+            50% { 
+                background-position: 50px 100px, 150px 200px, 0 50px, 250px 100px, -100px 250px;
+            }
+        }
+        
+        /* Efek gelembung air yang lebih realistis */
+        .bubbles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background: radial-gradient(circle at 30% 30%, 
+                rgba(255, 255, 255, 0.9) 0%,
+                rgba(200, 230, 255, 0.6) 30%,
+                rgba(150, 200, 255, 0.3) 70%,
+                transparent 100%
+            );
+            border-radius: 50%;
+            animation: bubble-rise 15s infinite ease-in;
+            box-shadow: 
+                inset 0 -5px 10px rgba(255, 255, 255, 0.3),
+                0 0 10px rgba(100, 180, 255, 0.5);
+        }
+        
+        .bubble::after {
+            content: "";
+            position: absolute;
+            top: 20%;
+            left: 20%;
+            width: 15%;
+            height: 15%;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+        
+        @keyframes bubble-rise {
+            0% {
+                transform: translateY(0) scale(0.3) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateY(-50vh) scale(0.8) rotate(180deg);
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Container utama dengan efek kaca bawah air */
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            border: 2px solid rgba(74, 159, 255, 0.5);
+            padding: 25px;
+            background-color: rgba(0, 20, 40, 0.7);
+            box-shadow: 
+                0 0 20px rgba(74, 159, 255, 0.4),
+                inset 0 0 20px rgba(74, 159, 255, 0.15),
+                0 8px 32px rgba(0, 0, 0, 0.3);
+            z-index: 1;
+            text-transform: uppercase;
+            border-radius: 8px;
+            backdrop-filter: blur(8px);
+            border-image: linear-gradient(
+                45deg,
+                rgba(74, 159, 255, 0.3),
+                rgba(100, 200, 255, 0.1),
+                rgba(74, 159, 255, 0.3)
+            ) 1;
+        }
+        
+        /* Efek refraksi cahaya di container */
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.2),
+                transparent
+            );
+            border-radius: 8px 8px 0 0;
+        }
+        
+        /* Efek bayangan bawah air */
+        .container::after {
+            content: "";
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            bottom: 5px;
+            border: 1px solid rgba(100, 200, 255, 0.1);
+            border-radius: 6px;
+            z-index: -1;
+            filter: blur(2px);
+            opacity: 0.5;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        /* Efek teks bergelombang seperti di bawah air */
+        .title {
+            font-size: 2.5rem;
+            letter-spacing: 3px;
+            color: #b3f0ff;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.5),
+                0 0 10px rgba(140, 233, 255, 0.3),
+                0 0 20px rgba(100, 200, 255, 0.2);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .title::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(140, 233, 255, 0.5),
+                transparent
+            );
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #8cd1ff;
+            margin-bottom: 5px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+        
+        .duration-line {
+            font-size: 1.3rem;
+            letter-spacing: 1.5px;
+            color: #ffb38c;
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 179, 140, 0.4);
+            padding-bottom: 10px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .duration-line::before {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: -100%;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 179, 140, 0.8),
+                transparent
+            );
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .list-header {
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            color: #8cffb3;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 
+                0 1px 2px rgba(0, 0, 0, 0.3),
+                0 0 10px rgba(140, 255, 179, 0.2);
+        }
+        
+        .data-list {
+            list-style-type: none;
+            margin-bottom: 30px;
+        }
+        
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 20px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(74, 159, 255, 0.3);
+            background-color: rgba(0, 30, 60, 0.4);
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .data-item::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.1),
+                transparent
+            );
+            transition: left 0.5s ease;
+        }
+        
+        .data-item:hover::before {
+            left: 100%;
+        }
+        
+        .data-item:hover {
+            background-color: rgba(0, 40, 80, 0.5);
+            border-color: rgba(100, 200, 255, 0.5);
+            transform: translateY(-3px);
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.2),
+                0 0 15px rgba(74, 159, 255, 0.2);
+        }
+        
+        .data-label {
+            color: #b3e6ff;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .data-value {
+            color: #8cffb3;
+            font-weight: bold;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 5px rgba(140, 255, 179, 0.3);
+        }
+        
+        /* Warna khusus untuk setiap durasi */
+        .hour { 
+            color: #ffb38c;
+            border-left: 3px solid #ffb38c;
+        }
+        .day { 
+            color: #8cd1ff;
+            border-left: 3px solid #8cd1ff;
+        }
+        .two-days { 
+            color: #b3ff8c;
+            border-left: 3px solid #b3ff8c;
+        }
+        .four-days { 
+            color: #ffd18c;
+            border-left: 3px solid #ffd18c;
+        }
+        .week { 
+            color: #d18cff;
+            border-left: 3px solid #d18cff;
+        }
+        .two-weeks { 
+            color: #8cffd1;
+            border-left: 3px solid #8cffd1;
+        }
+        
+        .contact {
+            text-align: center;
+            font-size: 1.3rem;
+            letter-spacing: 1.5px;
+            color: #ffd18c;
+            margin-top: 30px;
+            padding: 18px;
+            border: 1px solid rgba(255, 209, 140, 0.4);
+            background-color: rgba(255, 209, 140, 0.08);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .contact:hover {
+            border-color: rgba(255, 209, 140, 0.6);
+            background-color: rgba(255, 209, 140, 0.12);
+            box-shadow: 0 0 20px rgba(255, 209, 140, 0.2);
+        }
+        
+        .contact::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.1),
+                transparent
+            );
+            transition: left 0.5s ease;
+        }
+        
+        .contact:hover::before {
+            left: 100%;
+        }
+        
+        .contact a {
+            color: #ffd18c;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            padding: 3px 8px;
+            border-radius: 4px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .contact a:hover {
+            color: #fff;
+            background-color: rgba(255, 209, 140, 0.3);
+            text-shadow: 0 0 10px rgba(255, 209, 140, 0.8);
+        }
+        
+        .pixel {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            background-color: currentColor;
+            margin: 0 1px;
+            border-radius: 50%;
+            opacity: 0.7;
+        }
+        
+        /* Animasi cahaya bawah air */
+        @keyframes underwater-light {
+            0%, 100% { 
+                opacity: 0.3;
+                transform: translateY(0) rotate(0deg);
+            }
+            50% { 
+                opacity: 0.6;
+                transform: translateY(-10px) rotate(5deg);
+            }
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                background: linear-gradient(to bottom, 
+                    #0a192f,
+                    #0d2b4c,
+                    #133d6d,
+                    #1c5e9e
+                );
+            }
+            
+            .title { 
+                font-size: 1.8rem; 
+                letter-spacing: 2px;
+            }
+            .subtitle, .duration-line, .contact { 
+                font-size: 1rem; 
+            }
+            .data-item { 
+                font-size: 1rem; 
+                padding: 10px 15px;
+            }
+            .container { 
+                padding: 20px 15px; 
+                backdrop-filter: blur(5px);
+            }
+            .list-header {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+                background: linear-gradient(to bottom, 
+                    #0a192f,
+                    #0d2b4c,
+                    #133d6d
+                );
+            }
+            
+            .title { 
+                font-size: 1.5rem; 
+            }
+            
+            .data-item { 
+                flex-direction: column; 
+                text-align: center;
+                gap: 5px;
+            }
+            
+            .container {
+                padding: 15px;
+                backdrop-filter: blur(3px);
+            }
+            
+            .contact {
+                padding: 15px 10px;
+                font-size: 1.1rem;
+            }
+            
+            body::before {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Gelembung air yang lebih realistis -->
+    <div class="bubbles" id="bubbles"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1 class="title">WELCOME DI MENU JASA AFK</h1>
+            <p class="subtitle">DISINI MENYEDIAKAN JASA AFK</p>
+        </div>
+        
+        <div class="duration-line">
+            DARI PER JAM SAMPAI 2 MINGGU
+        </div>
+        
+        <h2 class="list-header">LIST HARGA</h2>
+        
+        <ul class="data-list">
+            <li class="data-item hour">
+                <span class="data-label">PER/JAM:<span class="pixel"></span><span class="pixel"></span><span class="pixel"></span></span>
+                <span class="data-value">1K</span>
+            </li>
+            <li class="data-item day">
+                <span class="data-label">1 HARI:<span class="pixel"></span><span class="pixel"></span><span class="pixel"></span></span>
+                <span class="data-value">10K</span>
+            </li>
+            <li class="data-item two-days">
+                <span class="data-label">2 HARI:<span class="pixel"></span><span class="pixel"></span><span class="pixel"></span></span>
+                <span class="data-value">20K</span>
+            </li>
+            <li class="data-item four-days">
+                <span class="data-label">4 HARI:<span class="pixel"></span><span class="pixel"></span><span class="pixel"></span></span>
+                <span class="data-value">25K</span>
+            </li>
+            <li class="data-item week">
+                <span class="data-label">1 MINGGU:<span class="pixel"></span><span class="pixel"></span><span class="pixel"></span></span>
+                <span class="data-value">35K</span>
+            </li>
+            <li class="data-item two-weeks">
+                <span class="data-label">2 MINGGU:<span class="pixel"></span><span class="pixel"></span><span class="pixel"></span></span>
+                <span class="data-value">50K</span>
+            </li>
+        </ul>
+        
+        <div class="contact">
+            klik <a href="https://wa.me/6287874774089">disini</a> untuk melakukan transaksi!
+        </div>
+    </div>
+
+    <script>
+        // Membuat gelembung air yang lebih realistis
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            const bubbleCount = 15; // Kurangi jumlah untuk performa lebih baik
+            
+            for (let i = 0; i < bubbleCount; i++) {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('bubble');
+                    
+                    // Ukuran acak dengan variasi lebih natural
+                    const size = Math.random() * 30 + 10;
+                    bubble.style.width = `${size}px`;
+                    bubble.style.height = `${size}px`;
+                    
+                    // Posisi horizontal acak
+                    bubble.style.left = `${Math.random() * 100}%`;
+                    
+                    // Efek kedalaman (opacity berdasarkan ukuran)
+                    const depth = Math.random();
+                    bubble.style.opacity = 0.3 + depth * 0.5;
+                    
+                    // Delay animasi acak untuk efek lebih natural
+                    const delay = Math.random() * 8;
+                    bubble.style.animationDelay = `${delay}s`;
+                    
+                    // Durasi animasi berdasarkan ukuran (gelembung besar naik lebih lambat)
+                    const duration = 8 + Math.random() * 12 + (size / 10);
+                    bubble.style.animationDuration = `${duration}s`;
+                    
+                    // Efek berayun seperti di air
+                    bubble.style.animationTimingFunction = `cubic-bezier(${Math.random() * 0.5 + 0.2}, ${Math.random() * 0.3}, ${Math.random() * 0.5 + 0.5}, 1)`;
+                    
+                    bubblesContainer.appendChild(bubble);
+                    
+                    // Hapus bubble setelah animasi selesai
+                    setTimeout(() => {
+                        if (bubble.parentNode) {
+                            bubble.parentNode.removeChild(bubble);
+                        }
+                    }, (delay + duration) * 1000);
+                }, i * 500); // Delay lebih panjang antara gelembung
+            }
+        }
+        
+        // Loop pembuatan gelembung
+        function bubbleLoop() {
+            createBubbles();
+            setTimeout(bubbleLoop, 8000); // Interval lebih panjang
+        }
+        
+     
